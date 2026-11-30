@@ -1,16 +1,68 @@
+import { useEffect, useState } from 'react';
 import { PlacePhoto } from '@/components/custom/PlacePhoto';
+import { PlaceRating } from '@/components/custom/PlaceRating';
+import { searchPlace, type Place } from '@/service/GlobalApi';
 import type { ItineraryDay, ItineraryItem } from '@/types/itinerary';
 import { useCurrency } from './CurrencyContext';
+import { priceRangeLabel } from './format';
 
 interface Props {
   days: ItineraryDay[];
 }
 
-function StopCard({ item }: { item: ItineraryItem }) {
+const PRICE_LEVELS: Record<string, [symbol: string, words: string]> = {
+  PRICE_LEVEL_INEXPENSIVE: ['$', 'Inexpensive'],
+  PRICE_LEVEL_MODERATE: ['$$', 'Moderately priced'],
+  PRICE_LEVEL_EXPENSIVE: ['$$$', 'Expensive'],
+  PRICE_LEVEL_VERY_EXPENSIVE: ['$$$$', 'Very expensive'],
+};
+
+/**
+ * Google's real per-person range when it has one (restaurants, cafes, bars),
+ * then its $–$$$$ level, then the AI's estimate, clearly marked as one.
+ */
+function StopCost({ query, estimate }: { query: string; estimate: number }) {
   const cur = useCurrency();
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    item.placesQuery || item.name,
-  )}`;
+  const [place, setPlace] = useState<Place | undefined>();
+
+  useEffect(() => {
+    let active = true;
+    searchPlace(query, true)
+      .then((p) => active && setPlace(p))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [query]);
+
+  const range = priceRangeLabel(place?.priceRange, cur.native, cur.format);
+  if (range) {
+    return (
+      <span className="fact cost" title="Typical spend per person, from Google">
+        {range}
+      </span>
+    );
+  }
+  const level = place?.priceLevel ? PRICE_LEVELS[place.priceLevel] : undefined;
+  if (level) {
+    return (
+      <span className="fact cost">
+        <span aria-hidden="true">{level[0]}</span>
+        <span className="sr-only">{level[1]} on Google</span>
+      </span>
+    );
+  }
+  if (!estimate) return <span className="fact cost">FREE</span>;
+  return (
+    <span className="fact cost" title="AI estimate for your whole group">
+      ~{cur.format(estimate)} group est.
+    </span>
+  );
+}
+
+function StopCard({ item }: { item: ItineraryItem }) {
+  const placeQuery = item.placesQuery || item.name;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery)}`;
 
   return (
     <div className="stop">
@@ -18,11 +70,12 @@ function StopCard({ item }: { item: ItineraryItem }) {
       <span className="dot" />
       <a className="stop-card" href={mapsUrl} target="_blank" rel="noreferrer">
         <div className="ph">
-          <PlacePhoto query={item.placesQuery || item.name} fallback="📍" />
+          <PlacePhoto query={placeQuery} fallback="📍" detailed />
         </div>
         <div className="c">
           <span className="kicker">{item.type}</span>
           <h4>{item.name}</h4>
+          <PlaceRating query={placeQuery} showReview />
           <p>{item.description}</p>
           <div className="facts">
             {item.durationMinutes > 0 && (
@@ -30,11 +83,7 @@ function StopCard({ item }: { item: ItineraryItem }) {
                 <span aria-hidden="true">⏱</span> {item.durationMinutes} min
               </span>
             )}
-            {item.estimatedCost > 0 ? (
-              <span className="fact cost">{cur.format(item.estimatedCost)}</span>
-            ) : (
-              <span className="fact cost">FREE</span>
-            )}
+            <StopCost query={placeQuery} estimate={item.estimatedCost} />
           </div>
         </div>
         <span className="sr-only"> (opens in new tab)</span>

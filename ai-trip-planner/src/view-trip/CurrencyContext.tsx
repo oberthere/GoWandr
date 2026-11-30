@@ -11,8 +11,8 @@ interface CurrencyValue {
   /** True once a USD rate is known and the native currency isn't already USD. */
   canConvert: boolean;
   setDisplay: (d: Display) => void;
-  /** Formats a native-currency amount in whichever display mode is active. */
-  format: (amount: number) => string;
+  /** Formats a native-currency amount in whichever display mode is active; `whole` rounds it. */
+  format: (amount: number, whole?: boolean) => string;
 }
 
 const CurrencyContext = createContext<CurrencyValue | null>(null);
@@ -45,8 +45,10 @@ export function CurrencyProvider({ native, children }: { native?: string; childr
       display,
       canConvert,
       setDisplay,
-      format: (amount: number) =>
-        display === 'usd' && rate ? money('USD', amount / rate) : money(code, amount),
+      format: (amount: number, whole = false) => {
+        const [cur, n] = display === 'usd' && rate ? ['USD', amount / rate] : [code, amount];
+        return money(cur, whole ? Math.round(n) : n);
+      },
     };
   }, [code, display, rate]);
 

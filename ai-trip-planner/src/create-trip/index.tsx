@@ -1,5 +1,24 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@astryxdesign/core/Button';
+import { Center } from '@astryxdesign/core/Center';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Icon } from '@astryxdesign/core/Icon';
+import { HStack, VStack } from '@astryxdesign/core/Layout';
+import { Section } from '@astryxdesign/core/Section';
+import { SelectableCard } from '@astryxdesign/core/SelectableCard';
+import { Heading, Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import {
+  ArrowRight,
+  BedDouble,
+  Gem,
+  Heart,
+  House,
+  User,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { GeneratingOverlay } from '@/components/custom/GeneratingOverlay';
 import { PlacesAutocomplete } from '@/components/ui/PlacesAutocomplete';
 import { generateItinerary } from '@/service/itinerary';
@@ -13,7 +32,6 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { MAX_TRIP_DAYS, SELECT_BUDGET_OPTIONS, SELECT_TRAVEL_LIST } from './constants';
-import OptionCard from './OptionCard';
 import { SignInDialog } from './SignInDialog';
 import type { TripFormData } from './types';
 
@@ -113,128 +131,89 @@ function CreateTrip() {
     generateTrip();
   };
 
+  const days = formData.noOfDays ?? '';
+  const daysError =
+    days && Number(days) > MAX_TRIP_DAYS ? `Up to ${MAX_TRIP_DAYS} days for now.` : undefined;
+
   return (
-    <div className="mx-auto max-w-[min(1600px,92vw)] px-6 pb-8">
-      {/* Plan head */}
-      <div className="max-w-165 pt-16 pb-10">
-        <span className="eyebrow">Build a trip</span>
-        <h1 className="mt-3.5 mb-4 font-display text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-[1.04] tracking-[-0.03em]">
-          Tell us how you like to{' '}
-          <span className="border-b-[3px] border-ink pb-px">travel.</span>
-        </h1>
-        <p className="max-w-[48ch] text-[1.08rem] leading-relaxed text-graphite">
-          A few details is all it takes. We'll draft a day-by-day plan with places to stay, eat,
-          and explore, costed and timed.
-        </p>
-      </div>
+    <Center axis="horizontal">
+      <Section width="100%" maxWidth={960} padding={6} paddingBlock={10} variant="transparent">
+        <VStack gap={8}>
+          {/* Header */}
+          <VStack gap={2}>
+            <Text type="label" color="secondary">
+              Build a trip
+            </Text>
+            <Heading level={1} type="display-1">
+              Tell us how you like to travel.
+            </Heading>
+            <Text type="large" color="secondary">
+              A few details is all it takes. We'll draft a day-by-day plan with places to stay,
+              eat, and explore, costed and timed.
+            </Text>
+          </VStack>
 
-      {/* Destination + days */}
-      <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-[2fr_1fr]">
-        <div className="mb-9">
-          <label
-            htmlFor="destination"
-            className="mb-1 block font-display text-[1.2rem] font-semibold tracking-[-0.02em]"
-          >
-            Where to?
-          </label>
-          <div className="mb-3.5 text-[0.9rem] text-muted2">A city, a region, or a whole country.</div>
-          <PlacesAutocomplete
-            id="destination"
-            onChange={(v) => {
-              if (v) handleInputChange('location', v);
-            }}
-            placeholder="Search a destination, try Shenzhen or Lisbon"
-          />
-        </div>
-        <div className="mb-9">
-          <label
-            htmlFor="days"
-            className="mb-1 block font-display text-[1.2rem] font-semibold tracking-[-0.02em]"
-          >
-            How many days?
-          </label>
-          <div className="mb-3.5 text-[0.9rem] text-muted2">We'll pace it for you.</div>
-          <Input
-            id="days"
-            placeholder="e.g. 3"
-            className="h-13 px-4 text-[1.05rem] md:text-[1.05rem]"
-            type="number"
-            min={1}
-            max={MAX_TRIP_DAYS}
-            step={1}
-            inputMode="numeric"
-            value={formData.noOfDays ?? ''}
-            onChange={(e) => {
-              // Whole numbers only, no leading zeros; allow empty so it can be cleared/retyped.
-              const digits = e.target.value.replace(/\D/g, '').replace(/^0+/, '');
-              handleInputChange('noOfDays', digits);
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Budget */}
-      <div className="mb-9">
-        <div
-          id="budget-label"
-          className="mb-1 block font-display text-[1.2rem] font-semibold tracking-[-0.02em]"
-        >
-          What's the budget like?
-        </div>
-        <div className="mb-3.5 text-[0.9rem] text-muted2">
-          Sets the tier for stays, food, and activities.
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="group" aria-labelledby="budget-label">
-          {SELECT_BUDGET_OPTIONS.map((item) => (
-            <OptionCard
-              key={item.id}
-              icon={item.icon}
-              title={item.title}
-              desc={item.desc}
-              selected={formData.budget === item.title}
-              onClick={() => handleInputChange('budget', item.title)}
+          {/* Destination + days */}
+          <Grid columns={{ minWidth: 260, max: 2, repeat: 'fit' }} gap={4}>
+            <PlacesAutocomplete
+              label="Where to?"
+              description="A city, a region, or a whole country."
+              placeholder="Search a destination, try Shenzhen or Lisbon"
+              onChange={(v) => handleInputChange('location', v ?? undefined)}
             />
-          ))}
-        </div>
-      </div>
-
-      {/* Traveler */}
-      <div className="mb-9">
-        <div
-          id="traveler-label"
-          className="mb-1 block font-display text-[1.2rem] font-semibold tracking-[-0.02em]"
-        >
-          Who's coming along?
-        </div>
-        <div className="mb-3.5 text-[0.9rem] text-muted2">Shapes the pace and the picks.</div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-labelledby="traveler-label">
-          {SELECT_TRAVEL_LIST.map((item) => (
-            <OptionCard
-              key={item.id}
-              icon={item.icon}
-              title={item.title}
-              desc={item.desc}
-              selected={formData.traveler === item.title}
-              onClick={() => handleInputChange('traveler', item.title)}
+            <TextInput
+              label="How many days?"
+              description="We'll pace it for you."
+              placeholder="e.g. 3"
+              size="lg"
+              inputMode="numeric"
+              value={days}
+              onChange={(value) =>
+                // Whole numbers only, no leading zeros; empty is allowed so it can be retyped.
+                handleInputChange('noOfDays', value.replace(/\D/g, '').replace(/^0+/, ''))
+              }
+              status={daysError ? { type: 'error', message: daysError } : undefined}
             />
-          ))}
-        </div>
-      </div>
+          </Grid>
 
-      {/* Generate */}
-      <div className="flex flex-wrap items-center gap-4.5 border-t border-line pt-8">
-        <Button
-          onClick={onGenerateTrip}
-          disabled={isLoading || isSaving}
-          className="inline-flex items-center gap-3 rounded-full bg-ink px-11 py-5 text-[1.15rem] font-semibold text-white transition hover:bg-black"
-        >
-          {isSaving ? 'Saving...' : isLoading ? 'Drafting...' : 'Draft my itinerary'}
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </Button>
-        <span className="font-mono text-[0.84rem] text-muted2">~30 seconds · editable after</span>
-      </div>
+          <Divider />
+
+          <OptionGroup
+            title="What's the budget like?"
+            description="Sets the tier for stays, food, and activities."
+            options={SELECT_BUDGET_OPTIONS}
+            max={3}
+            selected={formData.budget}
+            onSelect={(title) => handleInputChange('budget', title)}
+          />
+
+          <OptionGroup
+            title="Who's coming along?"
+            description="Shapes the pace and the picks."
+            options={SELECT_TRAVEL_LIST}
+            max={4}
+            selected={formData.traveler}
+            onSelect={(title) => handleInputChange('traveler', title)}
+          />
+
+          <Divider />
+
+          {/* Generate */}
+          <HStack gap={4} vAlign="center" wrap="wrap">
+            <Button
+              label={isSaving ? 'Saving...' : 'Draft my itinerary'}
+              variant="primary"
+              size="lg"
+              isLoading={isLoading || isSaving}
+              onClick={onGenerateTrip}
+              endContent={<Icon icon={ArrowRight} />}
+            />
+            <Text type="supporting" color="secondary">
+              ~15 seconds · editable after
+            </Text>
+          </HStack>
+        </VStack>
+      </Section>
 
       <SignInDialog
         open={showSignIn}
@@ -247,7 +226,61 @@ function CreateTrip() {
       />
 
       <GeneratingOverlay open={isLoading || isSaving} />
-    </div>
+    </Center>
+  );
+}
+
+const OPTION_ICONS: Record<string, LucideIcon> = {
+  wallet: Wallet,
+  bed: BedDouble,
+  star: Gem,
+  solo: User,
+  couple: Heart,
+  home: House,
+  friends: Users,
+};
+
+/** A titled set of single-choice option cards (budget tier, travel group). */
+function OptionGroup({
+  title,
+  description,
+  options,
+  max,
+  selected,
+  onSelect,
+}: {
+  title: string;
+  description: string;
+  options: { id: number; title: string; desc: string; icon: string }[];
+  max: number;
+  selected?: string;
+  onSelect: (title: string) => void;
+}) {
+  return (
+    <VStack gap={4}>
+      <VStack gap={1}>
+        <Heading level={2}>{title}</Heading>
+        <Text type="supporting">{description}</Text>
+      </VStack>
+      <Grid columns={{ minWidth: 180, max }} gap={3}>
+        {options.map((option) => (
+          <SelectableCard
+            key={option.id}
+            label={option.title}
+            isSelected={selected === option.title}
+            onChange={() => onSelect(option.title)}
+          >
+            <VStack gap={4}>
+              <Icon icon={OPTION_ICONS[option.icon] ?? Gem} size="lg" />
+              <VStack gap={1}>
+                <Heading level={3}>{option.title}</Heading>
+                <Text type="supporting">{option.desc}</Text>
+              </VStack>
+            </VStack>
+          </SelectableCard>
+        ))}
+      </Grid>
+    </VStack>
   );
 }
 

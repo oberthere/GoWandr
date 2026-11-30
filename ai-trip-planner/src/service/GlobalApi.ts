@@ -23,30 +23,74 @@ export function pickBestPhoto(photos?: PlacePhotoRef[]): string | undefined {
   return pool.reduce((best, p) => (p.widthPx > best.widthPx ? p : best)).name;
 }
 
-interface Place {
+export interface PlaceReview {
+  rating?: number;
+  text?: { text: string };
+  authorAttribution?: { displayName?: string; uri?: string };
+}
+
+export interface Place {
   id: string;
   displayName?: { text: string };
   photos?: PlacePhotoRef[];
+  rating?: number;
+  userRatingCount?: number;
+  reviews?: PlaceReview[];
+  /** e.g. "PRICE_LEVEL_MODERATE". */
+  priceLevel?: string;
+  /** Per-person range in local currency; endPrice is absent for open-ended ("€100+"). */
+  priceRange?: { startPrice?: PlaceMoney; endPrice?: PlaceMoney };
+}
+
+export interface PlaceMoney {
+  currencyCode: string;
+  units?: string;
 }
 
 interface SearchTextResponse {
   places?: Place[];
 }
 
-const config = {
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Goog-Api-Key': API_KEY,
-    'X-Goog-FieldMask': ['places.photos', 'places.displayName', 'places.id'].join(','),
-  },
-};
+const BASIC_FIELDS = ['places.photos', 'places.displayName', 'places.id'];
+// Rating, reviews and prices bill at a higher Places tier, so only trip cards ask for them.
+const DETAILED_FIELDS = [
+  ...BASIC_FIELDS,
+  'places.rating',
+  'places.userRatingCount',
+  'places.reviews',
+  'places.priceLevel',
+  'places.priceRange',
+];
+
+// A card's photo and its rating share one request; repeat queries reuse it.
+const cache = new Map<string, Promise<Place | undefined>>();
 
 /**
- * Text Search against the Places API (New). Returns up to a few matching
- * places with their photo references.
+ * Text Search against the Places API (New). Resolves to the top match, or
+ * undefined when nothing matches. `detailed` adds rating and reviews.
  */
-export function getPlaceDetails(textQuery: string) {
-  return axios.post<SearchTextResponse>(BASE_URL, { textQuery }, config);
+export function searchPlace(textQuery: string, detailed = false): Promise<Place | undefined> {
+  const key = `${detailed ? 'd' : 'b'}|${textQuery}`;
+  let result = cache.get(key);
+  if (!result) {
+    result = axios
+      .post<SearchTextResponse>(
+        BASE_URL,
+        { textQuery },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': API_KEY,
+            'X-Goog-FieldMask': (detailed ? DETAILED_FIELDS : BASIC_FIELDS).join(','),
+          },
+        },
+      )
+      .then((res) => res.data.places?.[0]);
+    // Don't cache failures, so a later render can retry.
+    result.catch(() => cache.delete(key));
+    cache.set(key, result);
+  }
+  return result;
 }
 
 /**

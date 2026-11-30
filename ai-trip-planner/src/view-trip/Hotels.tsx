@@ -1,4 +1,5 @@
 import { PlacePhoto } from '@/components/custom/PlacePhoto';
+import { PlaceRating } from '@/components/custom/PlaceRating';
 import type { HotelOption } from '@/types/itinerary';
 import { useCurrency } from './CurrencyContext';
 
@@ -23,23 +24,17 @@ function parseNativePrice(raw: string): { amount: number; perNight: boolean } | 
 function HotelCard({ hotel }: { hotel: HotelOption }) {
   const cur = useCurrency();
   const parsed = hotel.pricePerNight ? parseNativePrice(hotel.pricePerNight) : null;
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${hotel.hotelName} ${hotel.hotelAddress}`,
-  )}`;
+  const placeQuery = `${hotel.hotelName} ${hotel.hotelAddress}`;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeQuery)}`;
 
   return (
     <a className="hotel" href={mapsUrl} target="_blank" rel="noreferrer">
       <div className="ph">
-        <PlacePhoto query={`${hotel.hotelName} ${hotel.hotelAddress}`} fallback="🏨" />
-        {hotel.rating != null && (
-          <span className="star">
-            <span aria-hidden="true">★</span> {hotel.rating}
-            <span className="sr-only"> out of 5 rating</span>
-          </span>
-        )}
+        <PlacePhoto query={placeQuery} fallback="🏨" detailed />
       </div>
       <div className="body">
         <h3>{hotel.hotelName}</h3>
+        <PlaceRating query={placeQuery} showReview />
         <div className="desc">{hotel.description}</div>
         {hotel.pricePerNight && (
           <div className="price">

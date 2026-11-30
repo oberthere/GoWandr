@@ -13,7 +13,7 @@ export const SELECT_BUDGET_OPTIONS: BudgetOption[] = [
     id: 2,
     title: 'Comfortable',
     desc: 'Mid-range: balanced picks, the odd splurge.',
-    icon: 'home',
+    icon: 'bed',
     prompt:
       'mix of paid attractions and free sights, mid-range sit-down restaurants, occasional taxi/rideshare.',
   },
@@ -80,12 +80,21 @@ TRAVELER GUIDANCE
 {travelerGuidance}
 
 PLANNING RULES
-1. Plan 3-5 activities per day plus meal stops. Don't overpack.
-2. GROUP ACTIVITIES BY GEOGRAPHIC PROXIMITY each day to minimize travel time — all stops in a day should be near each other and ordered as an efficient route (morning → night).
-3. Each day should cover a different area/neighborhood of the destination so the trip doesn't backtrack.
-4. Include breakfast, lunch, and dinner recommendations matched to the budget and traveler type.
-5. Order each day's items chronologically as a logical walking/driving route.
-6. Give realistic per-item cost estimates in local currency, and a daily total.
+1. Plan 3-5 activities per day plus breakfast, lunch and dinner. Leave breathing room; don't overpack.
+2. Keep each day in ONE area or neighborhood, ordered as an efficient walking/transit route from morning to night. Different days cover different areas, so the trip never backtracks.
+3. Schedule every stop at a time it is actually open (e.g. markets in the morning, viewpoints at sunset, no museums after closing).
+4. Match every pick to the budget and traveler type above.
+
+PLACE QUALITY (important: each place is looked up on Google Maps and shown with its photos and reviews)
+5. Only recommend real, currently operating, well-established places that have a Google Maps listing with many reviews and photos. Strongly prefer places rated 4.2+ with hundreds of reviews.
+6. Avoid places that are new, closed, seasonal-only, unlisted, or too obscure to have photos. Never invent a place or use a generic name like "a local cafe".
+7. Mix famous highlights with well-loved local favorites; don't make every stop a tourist trap.
+
+COSTS
+8. Give realistic estimates in the destination's local currency, for the whole group (not per person). Use 0 for free stops. Each day's "dailyEstimatedCost" is the sum of its items; "estimatedTotalCost" is the sum of all days (hotels excluded).
+
+STYLE
+9. Keep text short and specific: descriptions are one sentence of at most 20 words, saying what to do or order there and why it suits this traveler.
 
 OUTPUT FORMAT
 Return ONLY valid JSON — no markdown, no code fences, no commentary before or after. Use exactly this schema:
@@ -94,14 +103,13 @@ Return ONLY valid JSON — no markdown, no code fences, no commentary before or 
   "destination": "string",
   "currency": "ISO currency code, e.g. USD",
   "estimatedTotalCost": number,
-  "tripSummary": "1-2 sentence overview",
+  "tripSummary": "one sentence overview",
   "hotelOptions": [
     {
       "hotelName": "real, specific hotel name in the destination",
       "hotelAddress": "full street address",
       "pricePerNight": "approximate nightly price with currency, e.g. '$180/night'",
-      "rating": number,
-      "description": "1-2 sentences on why it fits the budget and traveler type"
+      "description": "one short sentence on why it fits the budget and traveler type"
     }
   ],
   "days": [
@@ -119,14 +127,14 @@ Return ONLY valid JSON — no markdown, no code fences, no commentary before or 
           "suggestedTime": "e.g. 9:00 AM",
           "durationMinutes": number,
           "estimatedCost": number,
-          "description": "1-2 sentences on what to do/why it fits their preferences"
+          "description": "one sentence, at most 20 words"
         }
       ]
     }
   ]
 }
 
-Provide 3-4 "hotelOptions" matched to the budget level. Every hotel and every "name" must be a REAL, specific, currently-operating place in {location} (not generic like "a local cafe"). The "placesQuery" must be specific enough to return exactly one result in Google Places — include the place name plus neighborhood and city.`;
+Provide 3-4 "hotelOptions" matched to the budget level, each a well-reviewed hotel with a Google Maps listing, located near the areas the days cover. The "placesQuery" must return exactly one result in Google Places: use the place's official name plus neighborhood and city, e.g. "Senso-ji Temple, Asakusa, Tokyo".`;
 
 export function buildPrompt(prefs: {
   location: string;

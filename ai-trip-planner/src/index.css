@@ -1,6 +1,14 @@
+/* Astryx sits above Tailwind preflight (base) and below Tailwind utilities. */
+@layer theme, base, reset, app-reset, astryx-base, astryx-theme, components, utilities;
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* Astryx's reset paints every heading the theme's dark text color; plain headings
+   inherit instead (white on dark bands). Astryx <Heading> sets its own color later. */
+@layer app-reset {
+  :where(h1, h2, h3, h4, h5, h6) { color: inherit; }
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -303,6 +311,14 @@
   .stop-card .facts { display: flex; gap: 18px; margin-top: auto; padding-top: 10px; }
   .stop-card .fact { font-family: var(--font-mono); font-size: .8rem; color: var(--color-muted2); display: flex; align-items: center; gap: 6px; }
   .stop-card .fact.cost { color: var(--color-ink); font-weight: 700; }
+  .g-rating { display: flex; flex-direction: column; gap: 6px; }
+  .g-stars { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: .78rem; color: var(--color-muted2); }
+  .g-star-row { color: var(--color-ink); letter-spacing: .06em; font-size: .85rem; }
+  .g-star-empty { color: var(--color-line-strong); }
+  .g-score { color: var(--color-ink); font-weight: 700; }
+  .g-review { margin: 0; padding-left: 10px; border-left: 2px solid var(--color-line-strong); }
+  .g-review p { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--color-graphite); font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .g-review cite { display: block; margin-top: 3px; font-style: normal; font-family: var(--font-mono); font-size: .7rem; color: var(--color-muted2); }
 
   /* ====================== MY TRIPS ====================== */
   .trips-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }

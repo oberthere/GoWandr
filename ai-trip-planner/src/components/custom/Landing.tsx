@@ -96,7 +96,7 @@ export function Landing() {
           Where to first?
         </h2>
         <p className="mx-auto mb-6.5 max-w-[46ch] text-[1.05rem] leading-relaxed text-white/70">
-          Your first itinerary takes about thirty seconds, and costs nothing.
+          Your first itinerary takes about fifteen seconds, and costs nothing.
         </p>
         <button
           type="button"

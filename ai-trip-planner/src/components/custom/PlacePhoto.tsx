@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getPhotoUrl, getPlaceDetails, pickBestPhoto } from '@/service/GlobalApi';
+import { getPhotoUrl, pickBestPhoto, searchPlace } from '@/service/GlobalApi';
 
 interface Props {
   query: string;
@@ -10,9 +10,11 @@ interface Props {
   fallback?: string;
   /** Requested image width; larger for heroes, smaller for thumbnails. */
   maxWidthPx?: number;
+  /** Use the detailed lookup so a PlaceRating on the same card shares this request. */
+  detailed?: boolean;
 }
 
-export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍', maxWidthPx }: Props) {
+export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍', maxWidthPx, detailed }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -28,8 +30,8 @@ export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍',
     (async () => {
       for (const q of queries) {
         try {
-          const res = await getPlaceDetails(q);
-          const photoName = pickBestPhoto(res.data.places?.[0]?.photos);
+          const place = await searchPlace(q, detailed);
+          const photoName = pickBestPhoto(place?.photos);
           if (!active) return;
           if (photoName) {
             setUrl(getPhotoUrl(photoName, maxWidthPx));
@@ -45,7 +47,7 @@ export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍',
     return () => {
       active = false;
     };
-  }, [query, fallbackQuery, maxWidthPx]);
+  }, [query, fallbackQuery, maxWidthPx, detailed]);
 
   if (url && !failed) {
     return (
