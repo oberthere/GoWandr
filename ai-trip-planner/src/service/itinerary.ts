@@ -1,4 +1,4 @@
-import { chatSession } from './AIModel';
+import { model } from './AIModel';
 import { buildPrompt } from '@/create-trip/constants';
 import type { HotelOption, Itinerary, ItineraryDay } from '@/types/itinerary';
 
@@ -45,6 +45,6 @@ export function parseItinerary(raw: string): Itinerary {
 }
 
 export async function generateItinerary(prefs: TripPreferences): Promise<Itinerary> {
-  const result = await chatSession.sendMessage(buildPrompt(prefs));
+  const result = await model.generateContent(buildPrompt(prefs));
   return parseItinerary(result.response.text());
 }

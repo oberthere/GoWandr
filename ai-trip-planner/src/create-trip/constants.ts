@@ -80,9 +80,10 @@ TRAVELER GUIDANCE
 {travelerGuidance}
 
 PLANNING RULES
-1. Plan 3-5 activities per day plus breakfast, lunch and dinner. Leave breathing room; don't overpack.
+1. Plan 3-5 activities per day plus breakfast, lunch and dinner, at a relaxed but full pace.
 2. Keep each day in ONE area or neighborhood, ordered as an efficient walking/transit route from morning to night. Different days cover different areas, so the trip never backtracks.
 3. Schedule every stop at a time it is actually open (e.g. markets in the morning, viewpoints at sunset, no museums after closing).
+   TIMING: the day is continuous. Each stop's "suggestedTime" = the previous stop's start + its "durationMinutes" + 10-30 minutes of travel. Never leave more than 30 unplanned minutes between stops. If there is a stretch before dinner, fill it with a nearby activity, cafe, bar or viewpoint, or lengthen the previous stop's duration so the times line up.
 4. Match every pick to the budget and traveler type above.
 
 PLACE QUALITY (important: each place is looked up on Google Maps and shown with its photos and reviews)
