@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each trip belongs to the signed-in Google account that created it.
+    match /AITrips/{tripId} {
+      function isOwner(email) {
+        return request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email == email;
+      }
+
+      allow read, delete: if isOwner(resource.data.userEmail);
+      allow create: if isOwner(request.resource.data.userEmail)
+                    && request.resource.data.id == tripId;
+    }
+    // Everything else is denied by default.
+  }
+}

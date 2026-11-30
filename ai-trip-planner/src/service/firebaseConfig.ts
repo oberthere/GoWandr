@@ -1,6 +1,8 @@
 import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+// Web config is public by design; access is enforced by firestore.rules.
 const firebaseConfig = {
   apiKey: "AIzaSyB444A4NvWMrWkoZE3vTheI9sihS9BVsNM",
   authDomain: "ai-planner-app-b1051.firebaseapp.com",
@@ -13,3 +15,4 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);

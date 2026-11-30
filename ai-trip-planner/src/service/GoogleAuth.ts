@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import type { TokenResponse } from '@react-oauth/google';
+import { GoogleAuthProvider, signInWithCredential, signOut as firebaseSignOut } from 'firebase/auth';
+import { auth } from './firebaseConfig';
 
 export interface GoogleUser {
   id: string;
@@ -14,21 +16,19 @@ type TokenInfo = Pick<TokenResponse, 'access_token'>;
 const AUTH_EVENT = 'auth-changed';
 
 /**
- * Exchanges a Google OAuth token for the user's profile, logs the access
- * token, and persists the profile to localStorage under "user".
+ * Exchanges a Google OAuth token for the user's profile, signs into Firebase
+ * with the same token (so Firestore rules can see who is asking), and
+ * persists the profile to localStorage under "user".
  */
 export const getUserProfile = async (tokenInfo: TokenInfo): Promise<GoogleUser> => {
-  console.log('access token:', tokenInfo.access_token);
-
-  const res = await axios.get<GoogleUser>(
-    `https://www.googleapis.com/oauth2/v1/userinfo?access_token=${tokenInfo.access_token}`,
-    {
-      headers: {
-        Authorization: `Bearer ${tokenInfo.access_token}`,
-        Accept: 'application/json',
-      },
+  const res = await axios.get<GoogleUser>('https://www.googleapis.com/oauth2/v1/userinfo', {
+    headers: {
+      Authorization: `Bearer ${tokenInfo.access_token}`,
+      Accept: 'application/json',
     },
-  );
+  });
+
+  await signInWithCredential(auth, GoogleAuthProvider.credential(null, tokenInfo.access_token));
 
   localStorage.setItem('user', JSON.stringify(res.data));
   window.dispatchEvent(new Event(AUTH_EVENT));
@@ -41,6 +41,7 @@ export function getStoredUser(): GoogleUser | null {
 }
 
 export function signOut() {
+  void firebaseSignOut(auth);
   localStorage.removeItem('user');
   window.dispatchEvent(new Event(AUTH_EVENT));
 }

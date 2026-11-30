@@ -5,6 +5,7 @@ import { PlacesAutocomplete } from '@/components/ui/PlacesAutocomplete';
 import { generateItinerary } from '@/service/itinerary';
 import { getStoredUser } from '@/service/GoogleAuth';
 import { db } from '@/service/firebaseConfig';
+import { requireAuth } from '@/service/Trips';
 import type { Itinerary } from '@/types/itinerary';
 import { doc, setDoc } from 'firebase/firestore';
 import { useState } from 'react';
@@ -33,6 +34,7 @@ function CreateTrip() {
 
     setIsSaving(true);
     try {
+      await requireAuth();
       const docId = Date.now().toString();
       await setDoc(doc(db, 'AITrips', docId), {
         userSelection: formData,
