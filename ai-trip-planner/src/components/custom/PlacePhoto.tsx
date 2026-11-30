@@ -3,10 +3,8 @@ import { getPhotoUrl, pickBestPhoto, searchPlace } from '@/service/GlobalApi';
 
 interface Props {
   query: string;
-  /** Tried if `query` returns no usable photo (e.g. a "skyline"-biased query). */
-  fallbackQuery?: string;
   className?: string;
-  /** Emoji or text shown while loading or when no photo is found. */
+  /** Emoji or text shown when no photo is found. */
   fallback?: string;
   /** Requested image width; larger for heroes, smaller for thumbnails. */
   maxWidthPx?: number;
@@ -14,7 +12,7 @@ interface Props {
   detailed?: boolean;
 }
 
-export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍', maxWidthPx, detailed }: Props) {
+export function PlacePhoto({ query, className, fallback = '📍', maxWidthPx, detailed }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -25,31 +23,19 @@ export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍',
     setFailed(false);
     setLoaded(false);
 
-    // Try the (possibly biased) query first, then the plain fallback, so a
-    // "<city> skyline" search that comes back empty still yields a city photo.
-    const queries = fallbackQuery && fallbackQuery !== query ? [query, fallbackQuery] : [query];
-
-    (async () => {
-      for (const q of queries) {
-        try {
-          const place = await searchPlace(q, detailed);
-          const photoName = pickBestPhoto(place?.photos);
-          if (!active) return;
-          if (photoName) {
-            setUrl(getPhotoUrl(photoName, maxWidthPx));
-            return;
-          }
-        } catch {
-          /* try the next query */
-        }
-      }
-      if (active) setFailed(true);
-    })();
+    searchPlace(query, detailed)
+      .then((place) => {
+        const photoName = pickBestPhoto(place?.photos);
+        if (!active) return;
+        if (photoName) setUrl(getPhotoUrl(photoName, maxWidthPx));
+        else setFailed(true);
+      })
+      .catch(() => active && setFailed(true));
 
     return () => {
       active = false;
     };
-  }, [query, fallbackQuery, maxWidthPx, detailed]);
+  }, [query, maxWidthPx, detailed]);
 
   if (url && !failed) {
     // Fades in over the container's own background instead of popping in.

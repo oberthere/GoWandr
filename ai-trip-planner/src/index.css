@@ -280,7 +280,8 @@
   .section { margin-top: 64px; }
   .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; gap: 16px; flex-wrap: wrap; }
   .sec-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.4rem; letter-spacing: -.025em; margin: 0; }
-  .hotels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  /* Fill the row: 3 hotels make 3 wide cards instead of leaving a 4th-column gap. */
+  .hotels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .hotel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 14px; overflow: hidden; transition: .2s; display: flex; flex-direction: column; }
   .hotel:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); border-color: var(--color-line-strong); }
   .hotel .ph { position: relative; aspect-ratio: 4/3; overflow: hidden; background: #ddd; }
@@ -300,14 +301,17 @@
   .stop { position: relative; margin-bottom: 16px; }
   .stop .time { position: absolute; left: -84px; top: 18px; width: 66px; text-align: right; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: var(--color-ink); }
   .stop .dot { position: absolute; left: -9px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-surface); border: 2px solid var(--color-ink); box-shadow: 0 0 0 4px var(--color-canvas); z-index: 2; }
-  .stop-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 220px 1fr; transition: .2s; }
+  .stop-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(260px, 38%) 1fr; transition: .2s; }
   .stop-card:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-soft); }
-  .stop-card .ph { position: relative; overflow: hidden; background: #ddd; }
-  .stop-card .ph img, .stop-card .ph > div { width: 100%; height: 100%; object-fit: cover; min-height: 190px; }
+  .stop-card .ph { position: relative; overflow: hidden; background: #ddd; min-height: 240px; }
+  /* Absolute so the text sets the card height; the photo fills it rather than stretching it. */
+  .stop-card .ph img, .stop-card .ph > div { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .stop-card .c { padding: 22px 26px; display: flex; flex-direction: column; gap: 9px; }
   .stop-card .kicker { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--color-muted2); }
   .stop-card h4 { margin: 0; font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
   .stop-card p { margin: 0; font-size: .98rem; color: var(--color-graphite); line-height: 1.5; }
+  /* Keep lines readable on wide screens instead of one long sweep across the card. */
+  .stop-card .c > * { max-width: 68ch; }
   .stop-card .facts { display: flex; gap: 18px; margin-top: auto; padding-top: 10px; }
   .stop-card .fact { font-family: var(--font-mono); font-size: .8rem; color: var(--color-muted2); display: flex; align-items: center; gap: 6px; }
   .stop-card .fact.cost { color: var(--color-ink); font-weight: 700; }
@@ -352,6 +356,6 @@
     .stop .time { position: static; width: auto; text-align: left; margin-bottom: 6px; }
     .stop .dot { left: -8px; }
     .stop-card { grid-template-columns: 1fr; }
-    .stop-card .ph img, .stop-card .ph > div { min-height: 160px; }
+    .stop-card .ph { min-height: 200px; }
   }
 }

@@ -24,8 +24,7 @@ export function InfoSection({ trip, selection }: Props) {
     <>
       <div className="hero-itin">
         <PlacePhoto
-          query={`${trip.destination} skyline`}
-          fallbackQuery={trip.destination}
+          query={trip.destination}
           fallback="🌆"
           maxWidthPx={1600}
         />

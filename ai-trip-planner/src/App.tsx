@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { Header } from './components/custom/Header';
 import { Landing } from './components/custom/Landing';
@@ -23,9 +23,23 @@ function RouteFallback() {
   );
 }
 
+// The router keeps the old scroll position across pages; every page should open at the top.
+// Manual restoration stops the browser putting a reloaded page part-way down too.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  // Braces matter: newer browsers return a value from scrollTo, and React treats an effect's return as cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <div className="min-h-screen bg-background font-sans text-foreground">
         <Header />
         <main>
