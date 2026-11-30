@@ -2,20 +2,20 @@ import { GoogleGenerativeAI, type GenerationConfig } from '@google/generative-ai
 
 const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GOOGLE_GEMINI_API_KEY);
 
-// Full Flash (not Flash-Lite) for coherent multi-day planning. Flash-Lite is
-// faster but produces noticeably thinner itineraries.
-const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+// Flash-Lite with high thinking: ~11s vs ~22s for 2.5 Flash on a 3-day trip,
+// slightly fewer activities. Low thinking was ~5s but returned broken JSON.
+const model = genAI.getGenerativeModel({ model: 'gemini-3.5-flash-lite' });
 
 // `thinkingConfig` isn't in this SDK's types yet, but the API accepts it and the
-// SDK forwards generationConfig as-is. thinkingBudget is the speed/quality dial:
-// 0 = fastest but less reasoned, higher = smarter but slower.
+// SDK forwards generationConfig as-is. Gemini 3 uses thinkingLevel (low/medium/high).
 const generationConfig = {
   temperature: 1,
   topP: 0.95,
   topK: 64,
-  maxOutputTokens: 8192,
+  // Includes thinking tokens on Gemini 3, so leave room to avoid cut-off JSON.
+  maxOutputTokens: 16384,
   responseMimeType: 'application/json',
-  thinkingConfig: { thinkingBudget: 2048 },
+  thinkingConfig: { thinkingLevel: 'high' },
 } as GenerationConfig;
 
 export const chatSession = model.startChat({
