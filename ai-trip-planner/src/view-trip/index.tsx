@@ -12,16 +12,19 @@ function ViewTrip() {
   const { tripId } = useParams<{ tripId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const [trip, setTrip] = useState<TripDoc | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const state = location.state as { from?: string; trip?: TripDoc } | null;
+  // Guest trips arrive in router state and are never saved, so they're gone on refresh.
+  const isGuest = tripId === 'guest';
+  const [trip, setTrip] = useState<TripDoc | null>(isGuest ? (state?.trip ?? null) : null);
+  const [isLoading, setIsLoading] = useState(!isGuest);
 
-  const from = (location.state as { from?: string } | null)?.from;
+  const from = state?.from;
   const backLabel = from === 'trips' ? 'All trips' : 'Back to plan';
   const goBack = () => navigate(from === 'trips' ? '/my-trips' : '/create-trip');
 
   useEffect(() => {
     const getTripData = async () => {
-      if (!tripId) return;
+      if (!tripId || tripId === 'guest') return;
       setIsLoading(true);
       try {
         const data = await getTripById(tripId);
@@ -65,7 +68,13 @@ function ViewTrip() {
             <span aria-hidden="true">←</span> <span>{backLabel}</span>
           </button>
           <span className="save-pill">
-            <span aria-hidden="true">✓</span> Saved to my trips
+            {isGuest ? (
+              'Guest trip, not saved'
+            ) : (
+              <>
+                <span aria-hidden="true">✓</span> Saved to my trips
+              </>
+            )}
           </span>
         </div>
 

@@ -6,7 +6,7 @@ import { generateItinerary } from '@/service/itinerary';
 import { getStoredUser } from '@/service/GoogleAuth';
 import { db } from '@/service/firebaseConfig';
 import { requireAuth } from '@/service/Trips';
-import type { Itinerary } from '@/types/itinerary';
+import type { Itinerary, TripDoc } from '@/types/itinerary';
 import { doc, setDoc } from 'firebase/firestore';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +23,7 @@ function CreateTrip() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showSignIn, setShowSignIn] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
 
   const handleInputChange = <K extends keyof TripFormData>(name: K, value: TripFormData[K]) => {
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -65,6 +66,13 @@ function CreateTrip() {
         travelers: traveler,
       });
       setShowSignIn(false);
+      // Guests aren't saved: hand the trip straight to the view page.
+      if (!getStoredUser()) {
+        const trip: TripDoc = { id: 'guest', userEmail: '', userSelection: formData, tripData: itinerary };
+        toast.success('Your trip is ready!');
+        navigate('/view-trip/guest', { state: { from: 'plan', trip } });
+        return;
+      }
       const docId = await onSaveAiTrip(itinerary);
       toast.success('Your trip is ready!');
       if (docId) navigate(`/view-trip/${docId}`, { state: { from: 'plan' } });
@@ -97,7 +105,7 @@ function CreateTrip() {
       return;
     }
 
-    if (!getStoredUser()) {
+    if (!getStoredUser() && !isGuest) {
       setShowSignIn(true);
       return;
     }
@@ -232,6 +240,10 @@ function CreateTrip() {
         open={showSignIn}
         onOpenChange={setShowSignIn}
         onSignedIn={() => generateTrip()}
+        onGuest={() => {
+          setIsGuest(true);
+          generateTrip();
+        }}
       />
 
       <GeneratingOverlay open={isLoading || isSaving} />
