@@ -17,11 +17,13 @@ interface Props {
 export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍', maxWidthPx, detailed }: Props) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
     setUrl(null);
     setFailed(false);
+    setLoaded(false);
 
     // Try the (possibly biased) query first, then the plain fallback, so a
     // "<city> skyline" search that comes back empty still yields a city photo.
@@ -50,16 +52,22 @@ export function PlacePhoto({ query, fallbackQuery, className, fallback = '📍',
   }, [query, fallbackQuery, maxWidthPx, detailed]);
 
   if (url && !failed) {
+    // Fades in over the container's own background instead of popping in.
     return (
       <img
         src={url}
         alt={query}
         loading="lazy"
+        decoding="async"
+        onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={className}
+        className={`transition-opacity duration-200 ease-out ${loaded ? 'opacity-100' : 'opacity-0'} ${className ?? ''}`}
       />
     );
   }
+
+  // Still searching: an empty block, so the container's background shows (no emoji flash).
+  if (!failed) return <div aria-hidden="true" className={className} />;
 
   return (
     <div

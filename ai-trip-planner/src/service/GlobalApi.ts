@@ -97,6 +97,7 @@ export function searchPlace(textQuery: string, detailed = false): Promise<Place 
  * Builds a displayable image URL from a Places photo reference name
  * (e.g. "places/ABC/photos/XYZ").
  */
-export function getPhotoUrl(photoName: string, maxWidthPx = 1200): string {
+// 800px stays sharp on retina for card-sized slots at about half the bytes of 1200px.
+export function getPhotoUrl(photoName: string, maxWidthPx = 800): string {
   return `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=${maxWidthPx}&key=${API_KEY}`;
 }
