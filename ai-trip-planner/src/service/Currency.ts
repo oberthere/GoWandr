@@ -34,6 +34,8 @@ export async function getUsdRates(): Promise<Rates> {
     .then((r) => r.json())
     .then((j) => {
       const rates: Rates = j?.rates ?? {};
+      // An error reply has no rates; don't cache it, or the USD toggle vanishes for 12h.
+      if (!rates.USD) return rates;
       memo = rates;
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), rates }));

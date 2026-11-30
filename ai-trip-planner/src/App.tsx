@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { Header } from './components/custom/Header';
 import { Landing } from './components/custom/Landing';
@@ -36,6 +36,17 @@ function ScrollToTop() {
   return null;
 }
 
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-[min(1600px,92vw)] px-6 py-20 text-center">
+      <h1 className="font-display text-2xl font-semibold">Page not found</h1>
+      <p className="mt-2 leading-relaxed text-muted2">
+        This page doesn't exist. <Link to="/" className="font-semibold text-ink underline">Go home</Link>
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -49,6 +60,7 @@ export default function App() {
               <Route path="/create-trip" element={<CreateTrip />} />
               <Route path="/view-trip/:tripId" element={<ViewTrip />} />
               <Route path="/my-trips" element={<MyTrips />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
         </main>

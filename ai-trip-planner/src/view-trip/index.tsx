@@ -17,6 +17,7 @@ function ViewTrip() {
   const isGuest = tripId === 'guest';
   const [trip, setTrip] = useState<TripDoc | null>(isGuest ? (state?.trip ?? null) : null);
   const [isLoading, setIsLoading] = useState(!isGuest);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   const from = state?.from;
   const backLabel = from === 'trips' ? 'All trips' : 'Back to plan';
@@ -31,8 +32,13 @@ function ViewTrip() {
         if (!data) toast.error('Trip not found.');
         setTrip(data);
       } catch (err) {
-        console.error('[getTripData]', err);
-        toast.error('Could not load this trip.');
+        // requireAuth throws this for signed-out visitors: say so instead of "not found".
+        if (err instanceof Error && err.message === 'Not signed in') {
+          setNeedsSignIn(true);
+        } else {
+          console.error('[getTripData]', err);
+          toast.error('Could not load this trip.');
+        }
       } finally {
         setIsLoading(false);
       }
@@ -52,10 +58,22 @@ function ViewTrip() {
   }
 
   if (!trip) {
+    const [title, body] = isGuest
+      ? ['This guest trip is gone', "Guest trips aren't saved, so they don't survive a refresh. Sign in to keep your trips."]
+      : needsSignIn
+        ? ['Sign in to view this trip', 'Saved trips are only visible to the account that planned them.']
+        : ['Trip not found', 'This trip may have been removed or the link is incorrect.'];
     return (
       <div className="mx-auto max-w-[min(1600px,92vw)] px-6 py-20 text-center">
-        <h1 className="font-display text-2xl font-semibold">Trip not found</h1>
-        <p className="mt-2 leading-relaxed text-muted2">This trip may have been removed or the link is incorrect.</p>
+        <h1 className="font-display text-2xl font-semibold">{title}</h1>
+        <p className="mt-2 leading-relaxed text-muted2">{body}</p>
+        <button
+          type="button"
+          onClick={() => navigate('/create-trip')}
+          className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-black"
+        >
+          Plan a trip
+        </button>
       </div>
     );
   }

@@ -37,7 +37,14 @@ export const getUserProfile = async (tokenInfo: TokenInfo): Promise<GoogleUser> 
 
 export function getStoredUser(): GoogleUser | null {
   const raw = localStorage.getItem('user');
-  return raw ? (JSON.parse(raw) as GoogleUser) : null;
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as GoogleUser;
+  } catch {
+    // A corrupted entry would otherwise crash every page on load; treat it as signed out.
+    localStorage.removeItem('user');
+    return null;
+  }
 }
 
 export function signOut() {
